@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Anaïs de La Rivière — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --night:#09090b;--deep:#0f0f12;--surface:#16161a;--card:#1c1c21;
+  --border:#2a2a32;--border2:#3a3a45;
+  --cream:#f0ead8;--cream2:#d4cdb8;--cream3:#a09880;
+  --gold:#d6c733;--gold2:#f1e46a;--gold3:#f7ee9b;
+  --teal:#8cc852;--teal2:#60b644;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Outfit',sans-serif;
+}
+html{scroll-behavior:smooth;background:var(--night);}
+body{font-family:var(--sans);background:var(--night);color:var(--cream);overflow-x:hidden;cursor:none;}
+
+/* Custom cursor */
+#cursor{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transition:transform 0.1s;mix-blend-mode:difference;}
+#cursor-ring{position:fixed;width:32px;height:32px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;transition:all 0.15s ease;opacity:0.6;}
+
+/* Noise overlay */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1000;opacity:0.3;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-track{background:var(--night);}
+::-webkit-scrollbar-thumb{background:var(--gold);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideRight{from{width:0}to{width:100%}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:0.4;transform:scale(1)}50%{opacity:0.8;transform:scale(1.05)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes scanline{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes drawLine{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+
+.animate-fadeUp{animation:fadeUp 0.8s ease forwards;}
+.animate-fadeIn{animation:fadeIn 0.6s ease forwards;}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.5rem 3rem;
+  background:linear-gradient(to bottom,rgba(9,9,11,0.95),transparent);
+  backdrop-filter:blur(2px);
+}
+.nav-brand{
+  font-family:var(--serif);font-size:1rem;letter-spacing:0.15em;
+  color:var(--cream);text-decoration:none;
+  text-transform:uppercase;font-weight:300;
+}
+.nav-links{display:flex;gap:2.5rem;align-items:center;}
+.nav-link{
+  font-size:11px;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--cream3);text-decoration:none;font-weight:300;
+  transition:color 0.3s;position:relative;
+}
+.nav-link::after{
+  content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;
+  background:var(--gold);transition:width 0.3s;
+}
+.nav-link:hover{color:var(--gold);}
+.nav-link:hover::after{width:100%;}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:0 3rem;position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 70% 50%,rgba(214,199,51,0.06) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 60% at 20% 80%,rgba(140,200,82,0.04) 0%,transparent 60%);
+}
+.hero-grid-bg{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(214,199,51,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(214,199,51,0.04) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 0%,transparent 100%);
+}
+.hero-content{position:relative;z-index:2;max-width:700px;}
+.hero-eyebrow{
+  font-size:11px;letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:2rem;font-weight:300;
+  display:flex;align-items:center;gap:1rem;
+  opacity:0;animation:fadeUp 0.6s 0.2s ease forwards;
+}
+.eyebrow-line{width:40px;height:1px;background:var(--gold);display:inline-block;}
+.hero-name{
+  font-family:var(--serif);font-size:clamp(4rem,9vw,7rem);
+  line-height:0.9;margin-bottom:1rem;font-weight:300;
+  opacity:0;animation:fadeUp 0.8s 0.4s ease forwards;
+}
+.hero-name .line2{
+  font-style:italic;color:transparent;
+  -webkit-text-stroke:1px var(--cream2);
+  display:block;
+}
+.hero-desc{
+  font-size:15px;color:var(--cream3);line-height:1.9;
+  max-width:480px;margin-bottom:2.5rem;font-weight:200;
+  opacity:0;animation:fadeUp 0.8s 0.6s ease forwards;
+}
+.hero-tags{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:3rem;
+  opacity:0;animation:fadeUp 0.8s 0.8s ease forwards;
+}
+.hero-tag{
+  font-size:10px;letter-spacing:0.15em;text-transform:uppercase;font-weight:300;
+  border:1px solid var(--border2);padding:6px 14px;color:var(--cream3);
+  transition:all 0.3s;cursor:default;
+}
+.hero-tag:hover{border-color:var(--gold);color:var(--gold);}
+.hero-tag.highlight{border-color:var(--gold);color:var(--gold);}
+.hero-cta{
+  display:flex;gap:1rem;
+  opacity:0;animation:fadeUp 0.8s 1s ease forwards;
+}
+.btn{
+  font-family:var(--sans);font-size:11px;letter-spacing:0.2em;text-transform:uppercase;
+  padding:12px 28px;cursor:pointer;font-weight:300;text-decoration:none;
+  transition:all 0.3s;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-gold{background:var(--gold);color:var(--night);border:1px solid var(--gold);}
+.btn-gold:hover{background:var(--gold2);border-color:var(--gold2);}
+.btn-outline{background:transparent;color:var(--cream);border:1px solid var(--border2);}
+.btn-outline:hover{border-color:var(--cream2);color:var(--cream);}
+
+/* floating orbs */
+.orb{
+  position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;
+  animation:pulse 6s ease-in-out infinite;
+}
+.orb1{width:400px;height:400px;background:rgba(214,199,51,0.05);right:-100px;top:50%;transform:translateY(-50%);}
+.orb2{width:250px;height:250px;background:rgba(140,200,82,0.04);right:200px;bottom:100px;animation-delay:2s;}
+
+/* hero visual side */
+.hero-visual{
+  position:absolute;right:3rem;top:50%;transform:translateY(-50%);
+  width:320px;
+  opacity:0;animation:fadeIn 1.2s 1.2s ease forwards;
+}
+.profile-photo{
+  width:150px;height:150px;margin:0 auto;overflow:hidden;position:relative;
+}
+.profile-photo::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  z-index:2;
+}
+.profile-photo::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:60%;
+  background:linear-gradient(to bottom,transparent,var(--card));
+  pointer-events:none;z-index:1;
+}
+.profile-photo img{
+  width:100%;height:100%;object-fit:cover;object-position:center top;display:block;
+  filter:grayscale(15%);
+}
+.card-float{
+  background:var(--card);border:1px solid var(--border);
+  padding:0;position:relative;overflow:hidden;
+  animation:float 6s ease-in-out infinite;
+}
+.cf-label{font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;font-weight:300;}
+.cf-name{font-family:var(--serif);font-size:1.4rem;font-weight:300;margin-bottom:4px;}
+.cf-sub{font-size:12px;color:var(--cream3);margin-bottom:1.5rem;}
+.cf-items{display:flex;flex-direction:column;gap:8px;}
+.cf-item{
+  display:flex;align-items:center;gap:10px;
+  font-size:12px;color:var(--cream2);
+  padding:8px 12px;background:rgba(255,255,255,0.03);
+}
+.cf-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.cf-courses{margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--border);}
+.cf-courses-lbl{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--cream3);margin-bottom:8px;}
+.course-tag{
+  display:inline-block;font-size:10px;border:1px solid var(--border);
+  padding:3px 8px;margin:2px;color:var(--cream3);font-weight:300;
+}
+
+/* SECTIONS */
+section{padding:6rem 3rem;position:relative;}
+.section-label{
+  font-size:9px;letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:0.8rem;font-weight:300;
+  display:flex;align-items:center;gap:1rem;
+}
+.sl-line{flex:1;height:1px;background:linear-gradient(to right,var(--gold),transparent);}
+.section-title{
+  font-family:var(--serif);font-size:clamp(2.2rem,4vw,3rem);
+  font-weight:300;margin-bottom:3.5rem;line-height:1.2;
+}
+.section-title em{font-style:italic;color:var(--gold);}
+
+/* ABOUT cards */
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.about-card{
+  background:var(--deep);padding:2rem;position:relative;overflow:hidden;
+  transition:background 0.3s;
+}
+.about-card:hover{background:var(--surface);}
+.about-card::after{
+  content:'';position:absolute;bottom:0;left:0;width:0;height:1px;
+  background:var(--gold);transition:width 0.4s;
+}
+.about-card:hover::after{width:100%;}
+.ac-num{
+  font-family:var(--serif);font-size:3rem;color:rgba(214,199,51,0.15);
+  font-style:italic;margin-bottom:0.5rem;
+}
+.ac-title{font-family:var(--serif);font-size:1.15rem;font-weight:400;margin-bottom:0.8rem;}
+.ac-text{font-size:13px;color:var(--cream3);line-height:1.8;font-weight:200;}
+
+/* EXPERIENCE */
+.exp-timeline{position:relative;padding-left:2rem;}
+.exp-timeline::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent,var(--border2),var(--border2),transparent);
+}
+.exp-item{
+  position:relative;margin-bottom:3.5rem;
+  opacity:0;transform:translateX(-20px);
+  transition:all 0.6s ease;
+}
+.exp-item.visible{opacity:1;transform:translateX(0);}
+.exp-dot{
+  position:absolute;left:-2.4rem;top:6px;
+  width:8px;height:8px;border-radius:50%;border:1px solid var(--gold);
+  background:var(--night);
+}
+.exp-dot::before{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid rgba(214,199,51,0.2);
+}
+.exp-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.5rem;gap:1rem;}
+.exp-company{font-family:var(--serif);font-size:1.25rem;font-weight:400;}
+.exp-date{font-size:11px;color:var(--gold);letter-spacing:0.1em;font-weight:300;white-space:nowrap;}
+.exp-role{font-size:13px;color:var(--teal);margin-bottom:0.8rem;font-weight:300;letter-spacing:0.05em;}
+.exp-bullets{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.exp-bullets li{
+  font-size:13px;color:var(--cream3);font-weight:200;line-height:1.7;
+  padding-left:1rem;position:relative;
+}
+.exp-bullets li::before{content:'—';position:absolute;left:0;color:var(--gold);opacity:0.6;}
+
+/* SKILLS */
+.skills-container{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+.skill-group{background:var(--card);border:1px solid var(--border);padding:2rem;position:relative;overflow:hidden;}
+.skill-group::before{
+  content:'';position:absolute;top:0;right:0;width:60px;height:60px;
+  background:radial-gradient(circle,rgba(214,199,51,0.08),transparent);
+}
+.sg-label{font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;font-weight:300;}
+.skill-item{margin-bottom:1.2rem;}
+.si-header{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;font-weight:300;}
+.si-name{color:var(--cream2);}
+.si-pct{color:var(--cream3);font-size:11px;}
+.si-track{height:1px;background:var(--border);position:relative;overflow:hidden;}
+.si-fill{height:1px;background:linear-gradient(to right,var(--gold),var(--gold2));transition:width 1.2s cubic-bezier(0.4,0,0.2,1);}
+
+/* TECH */
+.tech-cloud{display:flex;flex-wrap:wrap;gap:8px;max-width:800px;}
+.tech-tag{
+  font-size:11px;letter-spacing:0.08em;font-weight:300;
+  border:1px solid var(--border);padding:6px 14px;color:var(--cream3);
+  transition:all 0.3s;cursor:default;
+}
+.tech-tag:hover{border-color:var(--gold);color:var(--gold);background:rgba(214,199,51,0.05);}
+.tech-tag.featured{border-color:var(--teal);color:var(--teal);}
+
+/* EDUCATION */
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.edu-card{
+  background:var(--card);border:1px solid var(--border);padding:2rem;
+  position:relative;overflow:hidden;transition:border-color 0.3s;
+}
+.edu-card:hover{border-color:var(--border2);}
+.edu-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(to bottom,var(--gold),transparent);
+}
+.edu-year{font-size:10px;letter-spacing:0.15em;color:var(--gold);margin-bottom:0.8rem;font-weight:300;}
+.edu-school{font-family:var(--serif);font-size:1.15rem;font-weight:400;margin-bottom:4px;}
+.edu-deg{font-size:13px;color:var(--cream3);margin-bottom:0.5rem;font-weight:200;}
+.edu-detail{font-size:12px;color:var(--cream3);font-weight:200;line-height:1.6;}
+.edu-pills{margin-top:1rem;display:flex;flex-wrap:wrap;gap:5px;}
+.edu-pill{
+  font-size:10px;border:1px solid var(--border);padding:3px 8px;
+  color:var(--cream3);font-weight:200;
+}
+.edu-featured-pill{
+  font-size:10px;border:1px solid var(--gold);padding:3px 8px;
+  color:var(--gold);font-weight:300;
+}
+
+/* INTERESTS */
+.int-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);}
+.int-card{
+  background:var(--deep);padding:1.8rem 1.5rem;
+  display:flex;flex-direction:column;gap:0.8rem;
+  transition:background 0.3s;position:relative;overflow:hidden;
+}
+.int-card:hover{background:var(--surface);}
+.int-icon{
+  font-family:var(--serif);font-size:1.8rem;font-style:italic;
+  color:rgba(214,199,51,0.4);
+}
+.int-name{font-size:13px;font-weight:400;color:var(--cream2);}
+.int-desc{font-size:12px;color:var(--cream3);font-weight:200;line-height:1.7;}
+
+/* CONTACT */
+.contact-inner{
+  max-width:640px;margin:0 auto;text-align:center;
+  background:var(--card);border:1px solid var(--border);padding:4rem;
+  position:relative;overflow:hidden;
+}
+.contact-inner::before,.contact-inner::after{
+  content:'';position:absolute;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.contact-inner::before{top:0;}
+.contact-inner::after{bottom:0;}
+.contact-title{
+  font-family:var(--serif);font-size:2.5rem;font-weight:300;
+  margin-bottom:1rem;font-style:italic;
+}
+.contact-sub{font-size:14px;color:var(--cream3);font-weight:200;margin-bottom:2.5rem;line-height:1.8;}
+.contact-links{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;}
+.contact-link{
+  font-size:10px;letter-spacing:0.2em;text-transform:uppercase;font-weight:300;
+  color:var(--cream2);border:1px solid var(--border2);padding:10px 24px;
+  text-decoration:none;transition:all 0.3s;
+}
+.contact-link:hover{border-color:var(--gold);color:var(--gold);}
+.contact-email{
+  font-family:var(--serif);font-size:1rem;color:var(--cream3);
+  margin-bottom:2rem;font-style:italic;
+}
+
+/* FOOTER */
+footer{
+  padding:2rem 3rem;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;color:var(--cream3);font-weight:200;letter-spacing:0.1em;
+}
+
+/* SCANLINE effect subtle */
+.scanline{
+  position:fixed;top:0;left:0;right:0;
+  height:2px;background:rgba(214,199,51,0.05);
+  animation:scanline 8s linear infinite;pointer-events:none;z-index:999;
+}
+
+/* Scroll indicator */
+.scroll-hint{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--cream3);
+  display:flex;flex-direction:column;align-items:center;gap:0.8rem;
+  opacity:0;animation:fadeIn 1s 2s ease forwards;
+}
+.scroll-arrow{
+  width:1px;height:40px;background:linear-gradient(to bottom,var(--gold),transparent);
+  animation:float 2s ease-in-out infinite;
+}
+
+@media(max-width:900px){
+  .hero-visual{display:none;}
+  .about-grid,.skills-container,.edu-grid{grid-template-columns:1fr;}
+  .int-grid{grid-template-columns:repeat(2,1fr);}
+  nav{padding:1rem 1.5rem;}
+  section{padding:4rem 1.5rem;}
+  .hero{padding:0 1.5rem;}
+}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// Cursor
+function useCursor(){
+  useEffect(()=>{
+    const dot = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let rx=0,ry=0,mx=0,my=0;
+    const move = e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx-4+'px';dot.style.top=my-4+'px';};
+    const animate = ()=>{rx+=(mx-rx)*0.15;ry+=(my-ry)*0.15;ring.style.left=rx-16+'px';ring.style.top=ry-16+'px';requestAnimationFrame(animate);};
+    document.addEventListener('mousemove',move);animate();
+    document.querySelectorAll('a,button,.btn').forEach(el=>{
+      el.addEventListener('mouseenter',()=>{dot.style.transform='scale(2)';ring.style.transform='scale(1.5)';ring.style.opacity='0.3';});
+      el.addEventListener('mouseleave',()=>{dot.style.transform='scale(1)';ring.style.transform='scale(1)';ring.style.opacity='0.6';});
+    });
+  },[]);
+}
+
+// Intersection observer hook
+function useVisible(threshold=0.15){
+  const ref = useRef();
+  const [vis,setVis]=useState(false);
+  useEffect(()=>{
+    const obs=new IntersectionObserver(([e])=>{if(e.isIntersecting)setVis(true);},{threshold});
+    if(ref.current)obs.observe(ref.current);
+    return()=>obs.disconnect();
+  },[]);
+  return[ref,vis];
+}
+
+// Animated number
+function AnimNum({to,suffix='%',duration=1200}){
+  const[val,setVal]=useState(0);
+  const ref=useRef();
+  useEffect(()=>{
+    const obs=new IntersectionObserver(([e])=>{
+      if(e.isIntersecting){
+        let start=null;
+        const step=ts=>{if(!start)start=ts;const p=Math.min((ts-start)/duration,1);setVal(Math.round(p*to));if(p<1)requestAnimationFrame(step);};
+        requestAnimationFrame(step);obs.disconnect();
+      }
+    },{threshold:0.5});
+    if(ref.current)obs.observe(ref.current);
+    return()=>obs.disconnect();
+  },[to]);
+  return <span ref={ref}>{val}{suffix}</span>;
+}
+
+// SkillBar
+function SkillBar({name,pct,delay=0}){
+  const[ref,vis]=useVisible();
+  return(
+    <div ref={ref} className="skill-item">
+      <div className="si-header">
+        <span className="si-name">{name}</span>
+        <span className="si-pct"><AnimNum to={pct}/></span>
+      </div>
+      <div className="si-track">
+        <div className="si-fill" style={{width:vis?`${pct}%`:'0%',transitionDelay:`${delay}ms`}}></div>
+      </div>
+    </div>
+  );
+}
+
+// ExpItem
+function ExpItem({company,date,role,bullets,delay=0}){
+  const[ref,vis]=useVisible();
+  return(
+    <div ref={ref} className={`exp-item${vis?' visible':''}`} style={{transitionDelay:`${delay}ms`}}>
+      <div className="exp-dot"></div>
+      <div className="exp-header">
+        <span className="exp-company">{company}</span>
+        <span className="exp-date">{date}</span>
+      </div>
+      <p className="exp-role">{role}</p>
+      <ul className="exp-bullets">
+        {bullets.map((b,i)=><li key={i}>{b}</li>)}
+      </ul>
+    </div>
+  );
+}
+
+// Section wrapper with fade
+function Sec({id,children,style={}}){
+  const[ref,vis]=useVisible(0.1);
+  return(
+    <section id={id} ref={ref} style={{...style,opacity:vis?1:0,transform:vis?'none':'translateY(30px)',transition:'all 0.8s ease'}}>
+      {children}
+    </section>
+  );
+}
+
+function App(){
+  useCursor();
+  const[activeSection,setActive]=useState('hero');
+
+  useEffect(()=>{
+    const sections=document.querySelectorAll('section[id]');
+    const obs=new IntersectionObserver(els=>{
+      els.forEach(e=>{if(e.isIntersecting)setActive(e.target.id);});
+    },{threshold:0.4});
+    sections.forEach(s=>obs.observe(s));
+    return()=>obs.disconnect();
+  },[]);
+
+  const exps=[
+    {
+      company:'WeeFin',date:'Avr – Août 2025',
+      role:'Stagiaire Customer Quant · Paris',
+      bullets:[
+        'Implémentation technique et data de la solution SaaS',
+        'Développement et paramétrage de scripts Python d\'automatisation et de reporting',
+        'Réponse aux problématiques techniques signalées par le service clients',
+        'Automatisation de processus de gestion et contrôle des données',
+        'Découverte des métiers du financement en capital de risque de start-ups tech',
+      ]
+    },
+    {
+      company:'Intelligence Lab — ECE Paris',date:'Sept 2024 – Août 2025',
+      role:'Membre fondatrice · Paris',
+      bullets:[
+        'Lancement du laboratoire d\'Intelligence Artificielle de l\'ECE',
+        'Conception et développement d\'un générateur de syllabus (IA)',
+        'Animation de conférences et journées portes ouvertes',
+        'Participation à la mise en place de solutions de diffusion vidéo',
+      ]
+    },
+    {
+      company:'IRIS Capital',date:'Jan – Fév 2024',
+      role:'Stagiaire · Paris — Capital-risque tech',
+      bullets:[
+        'Découverte des métiers du financement en capital de risque de start-ups technologiques',
+      ]
+    },
+    {
+      company:'Broadcast-Associés',date:'Jan – Fév 2023',
+      role:'Stagiaire · Paris — Diffusion audio & vidéo',
+      bullets:[
+        'Apprentissage du HTML et CSS dans un contexte professionnel',
+        'Résolution de problèmes software et hardware',
+        'Découverte des métiers de création, gestion et diffusion de flux audio/vidéo',
+      ]
+    },
+    {
+      company:'ECE Paris — Projets étudiants',date:'2021 – 2025',
+      role:'Projets académiques pluridisciplinaires',
+      bullets:[
+        'Une dizaine de projets en électronique, programmation et IA',
+        'Conception et développement d\'un assistant personnel de type Alexa',
+        'Projets couvrant robotique, IA embarquée et génie logiciel',
+      ]
+    },
+  ];
+  
+  /** Soft Skills **/
+  const skills1=[
+    {name:'Gestion de projet',pct:88},
+    {name:'Leadership & équipe',pct:80},
+    {name:'Créativité',pct:79},
+    {name:'Intelligence artificielle',pct:81},
+    {name:'Communication',pct:82},
+  ];
+
+  /** Hard Skills **/
+  const skills2=[
+    {name:'JavaScript / React',pct:72},
+    {name:'Analyse des exigences logicielles',pct:80},
+    {name:'Automatisation & scripts',pct:82},
+    {name:'Python / ML',pct:78},
+    {name:'Outils no-code / SaaS',pct:85},
+  ];
+  const techs=['Python','JavaScript','React','Node.js','PHP','Java','C','VHDL','VBA','HTML','CSS','Blender','Unity 3D','Figma','GitHub','GitLab','AWS','Notion','Airtable','Zapier','Softr','Carrd','Hugging Face','Trello','Canva','Microsoft Office', 'NLP', 'INCEpTION'];
+  const featuredTechs=['Python','React','IA / ML','Hugging Face','GitHub', 'NLP'];
+
+  return(
+    <>
+      <nav>
+        <a href="#hero" className="nav-brand">Anaïs de La Rivière</a>
+        <div className="nav-links">
+          {['expérience','formation','compétences','contact'].map(s=>(
+            <a key={s} href={`#${s}`} className={`nav-link${activeSection===s?' active':''}`}>{s}</a>
+          ))}
+        </div>
+      </nav>
+
+      {/* HERO */}
+      <section id="hero" className="hero">
+        <div className="hero-bg"></div>
+        <div className="hero-grid-bg"></div>
+        <div className="orb orb1"></div>
+        <div className="orb orb2"></div>
+
+        <div className="hero-content">
+          <p className="hero-eyebrow">
+            <span className="eyebrow-line"></span>
+            Ingénieure · Montréal, QC
+          </p>
+          <h1 className="hero-name">
+            Anaïs
+            <em className="line2">de La Rivière</em>
+          </h1>
+          <p className="hero-desc">
+            Ingénieure numérique bientôt diplômée de l'ECE Paris, étudiante en Maîtrise en Génie des Technologies de l'Information à l'ÉTS Montréal. Fortement intéressée par l'IA, la gestion de projets et l'humain.
+          </p>
+          <div className="hero-tags">
+            <span className="hero-tag highlight">Intelligence artificielle</span>
+            <span className="hero-tag highlight">Gestion de projet</span>
+            <span className="hero-tag">Génie TI</span>
+            <span className="hero-tag">Cinéma</span>
+            <span className="hero-tag">Apprentissage continu</span>
+            <span className="hero-tag">Multilangue FR·EN·ES</span>
+          </div>
+          <div className="hero-cta">
+            <a className="btn btn-gold" href="#expérience">Voir mon parcours</a>
+            <a className="btn btn-outline" href="https://www.linkedin.com/in/anais-de-la-riviere" target="_blank">LinkedIn ↗</a>
+          </div>
+        </div>
+
+        <div className="hero-visual">
+          <div className="card-float">
+            <div className="profile-photo">
+              <img src="pdp-nobackground.png" alt="Photo de profil Anaïs"  />
+            </div>
+            <div style={{padding:'1.4rem 1.8rem 1.8rem'}}>
+            <p className="cf-label">Profil</p>
+            <p className="cf-name">Anaïs de La Rivière</p>
+            <p className="cf-sub">M.Sc. GTI · ÉTS Montréal</p>
+            <div className="cf-items">
+              <div className="cf-item">
+                <div className="cf-dot" style={{background:'#d6c733'}}></div>
+                <span>ECE Paris→ double diplôme à l'ÉTS</span>
+              </div>
+              <div className="cf-item">
+                <div className="cf-dot" style={{background:'#8cc852'}}></div>
+                <span>IA & automatisation Python</span>
+              </div>
+              <div className="cf-item">
+                <div className="cf-dot" style={{background:'#9fc971'}}></div>
+                <span>Fintech, diffusion vidéo, capital-risque</span>
+              </div>
+              <div className="cf-item">
+                <div className="cf-dot" style={{background:'#f1e46a'}}></div>
+                <span>NYC · Paris · Montréal</span>
+              </div>
+            </div>
+            <div className="cf-courses">
+              <p className="cf-courses-lbl">Cours étudiés récemment</p>
+              <span className="course-tag">MTI881 — Traitement des langues naturelles appliqué</span>
+              <span className="course-tag">MGL800 — Gestion projet logiciel</span>
+              <span className="course-tag">GES821 - Pratiques avancées en gestion de projet</span>
+              <span className="course-tag">GES835 - Créativité et innovation</span>
+              <span className="course-tag">MTI850 - Analytiques de données massives</span>
+            </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="scroll-hint">
+          <span>Défiler</span>
+          <div className="scroll-arrow"></div>
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <Sec id="about">
+        <div className="section-label"><span>01</span><div className="sl-line"></div></div>
+        <h2 className="section-title">À <em>propos</em></h2>
+        <div className="about-grid">
+          {[
+            {n:'01',t:'IA & Automatisation',d:'Lors de mon parcours, j\'ai conçu des générateurs IA, écrit des scripts Python d\'automatisation, et exploré Hugging Face et les LLMs.'},
+            {n:'02',t:'Gestion & Leadership',d:'J\'ai pu gérer des projets complexes, diriger des équipes et assurer mon autonomie individuelle.'},
+            {n:'03',t:'Profil hybride',d:'Ingénieure numérique avec une double culture tech-humanités. Avec des penchants pour le cinéma, les documentaires, les musées ou encore le tennis — une vision créative et innovante au service des projets.'},
+          ].map(({n,t,d})=>(
+            <div key={n} className="about-card">
+              <p className="ac-num">{n}</p>
+              <h3 className="ac-title">{t}</h3>
+              <p className="ac-text">{d}</p>
+            </div>
+          ))}
+        </div>
+      </Sec>
+
+      {/* EXPERIENCE */}
+      <Sec id="expérience">
+        <div className="section-label"><span>02</span><div className="sl-line"></div></div>
+        <h2 className="section-title">Expériences <em>&amp; Projets</em></h2>
+        <div className="exp-timeline">
+          {exps.map((e,i)=>(
+            <ExpItem key={i} {...e} delay={i*100}/>
+          ))}
+        </div>
+      </Sec>
+
+      {/* FORMATION */}
+      <Sec id="formation">
+        <div className="section-label"><span>03</span><div className="sl-line"></div></div>
+        <h2 className="section-title"><em>Formation</em></h2>
+        <div className="edu-grid">
+          {[
+            {year:'2025 → en cours',school:'ÉTS — École de Technologie Supérieure',deg:'Maîtrise en Génie des Technologies de l\'Information',detail:'Montréal, Québec · Double diplôme ECE-ÉTS',pills:['MGL800 — Gestion projet logiciel (été \'26)','MGL801 — Exigences systèmes (été \'26)', 'GES821 — Pratiques avancées en gestion de projet (hiver \'26)', 'MTI825 — Gestion des services TI (hiver \'26)', 'MTI881 - Traitement des langues naturelles appliquées (hiver \'26)', 'GES835 — Créativité et innovation (automne \'25)', 'MTI850 — Analytiques de données massives (automne \'25)', 'MGL835 - Interaction humain-machine (automne \'25)'],featured:true},
+            {year:'2021 – 2025',school:'ECE Paris — Ingénierie Numérique',deg:'Cycle Préparatoire + Programme Ingénieur',detail:'Spécialisation en ingénierie produits et innovation',pills:['Électronique','IA & Robotique','Finance','Communication', 'Electronique', 'Programmation', 'Probabilité']},
+            {year:'Sept – Déc 2023',school:'Baruch College',deg:'Semestre d\'échange international',detail:'New York City, USA',pills:['Finance','Communication','International', 'IA']},
+          ].map(({year,school,deg,detail,pills,featured},i)=>(
+            <div key={i} className="edu-card" style={i===0?{gridColumn:'1/-1'}:{}}>
+              <p className="edu-year">{year}</p>
+              <p className="edu-school">{school}</p>
+              <p className="edu-deg">{deg}</p>
+              <p className="edu-detail">{detail}</p>
+              <div className="edu-pills">
+                {pills.map((p,j)=>(
+                  featured
+                    ? <span key={j} className="edu-featured-pill">{p}</span>
+                    : <span key={j} className="edu-pill">{p}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Sec>
+
+      {/* COMPETENCES */}
+      <Sec id="compétences">
+        <div className="section-label"><span>04</span><div className="sl-line"></div></div>
+        <h2 className="section-title"><em>Compétences</em></h2>
+        <div className="skills-container">
+          <div className="skill-group">
+            <p className="sg-label">Gestion & Softskills</p>
+            {skills1.map((s,i)=><SkillBar key={s.name} {...s} delay={i*120}/>)}
+          </div>
+          <div className="skill-group">
+            <p className="sg-label">Technique</p>
+            {skills2.map((s,i)=><SkillBar key={s.name} {...s} delay={i*120}/>)}
+          </div>
+        </div>
+
+        <div style={{marginTop:'3rem',display:'grid',gridTemplateColumns:'1fr 1fr',gap:'2rem'}}>
+          <div>
+            <p className="sg-label" style={{marginBottom:'1rem',fontSize:'9px',letterSpacing:'0.25em',textTransform:'uppercase',color:'var(--gold)',fontWeight:'300'}}>Stack & outils</p>
+            <div className="tech-cloud" style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
+              {techs.map(t=>(
+                <span key={t} className={`tech-tag${featuredTechs.includes(t)?' featured':''}`}>{t}</span>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="sg-label" style={{marginBottom:'1rem',fontSize:'9px',letterSpacing:'0.25em',textTransform:'uppercase',color:'var(--gold)',fontWeight:'300'}}>Langues</p>
+            <div style={{display:'flex',gap:'1rem',flexWrap:'wrap'}}>
+              {[['Français','C2 — Natif'],['Anglais','B2 — TOEIC 900/990'],['Espagnol','A2 — Intermédiaire']].map(([l,n])=>(
+                <div key={l} style={{background:'var(--card)',border:'1px solid var(--border)',padding:'1rem 1.5rem',minWidth:'160px'}}>
+                  <p style={{fontSize:'13px',fontWeight:'400',marginBottom:'3px',color:'var(--cream2)'}}>{l}</p>
+                  <p style={{fontSize:'11px',color:'var(--gold)',fontWeight:'200'}}>{n}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Sec>
+
+      {/* INTERESTS */}
+      <Sec id="loisirs" style={{paddingTop:0}}>
+        <div className="section-label"><span>05</span><div className="sl-line"></div></div>
+        <h2 className="section-title"><em>Loisirs</em></h2>
+        <div className="int-grid">
+          {[
+            {ic:'◈',n:'Cinéma & Docs',d:'Passionnée par le cinéma et les documentaires, m\'aidant à voir le monde sous différents angles.'},
+            {ic:'◎',n:'Technologies',d:'Curiosité permanente pour l\'IA, les nouveaux outils et leur impact sur nos façons de travailler. Pour rester le plus à jour possible sur les dernières avancées et tendances.'},
+            {ic:'◬',n:'Lecture & Apprentissage',d:'Intéressée par l\'apprentissage continu et la découverte de nouveaux sujets.'},
+            {ic:'◉',n:'Voyages & musées',d:'Une vision du monde enrichie par les cultures, l\'art et les échanges internationaux. Pour découvrir de nouvelles perspectives et s\'inspirer.'},
+          ].map(({ic,n,d})=>(
+            <div key={n} className="int-card">
+              <p className="int-icon">{ic}</p>
+              <p className="int-name">{n}</p>
+              <p className="int-desc">{d}</p>
+            </div>
+          ))}
+        </div>
+      </Sec>
+
+      {/* CONTACT */}
+      <Sec id="contact">
+        <div className="section-label"><span>06</span><div className="sl-line"></div></div>
+        <div className="contact-inner">
+          <h2 className="contact-title">Travaillons ensemble</h2>
+          <p className="contact-email">anaism.delariviere@gmail.com</p>
+          <p className="contact-sub">
+            Ouverte aux opportunités en IA, génie logiciel et gestion de projets tech. Basée à Montréal, disponible pour stages de 4 mois et échanges.
+          </p>
+          <div className="contact-links">
+            <a className="contact-link" href="mailto:anaism.delariviere@gmail.com">Email</a>
+            <a className="contact-link" href="https://www.linkedin.com/in/anais-de-la-riviere" target="_blank">LinkedIn</a>
+            <a className="contact-link" href="tel:+33662676994">+33 6 62 67 69 94</a>
+          </div>
+        </div>
+      </Sec>
+
+      <footer>
+        <span>Anaïs de la Rivière — 2026</span>
+        <span>Montréal, QC · ECE Paris × ÉTS</span>
+      </footer>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
