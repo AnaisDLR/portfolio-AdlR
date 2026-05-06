@@ -382,13 +382,92 @@ footer{
   animation:float 2s ease-in-out infinite;
 }
 
-@media(max-width:900px){
-  .hero-visual{display:none;}
+/* ── HAMBURGER MENU ── */
+.nav-hamburger{
+  display:none;flex-direction:column;justify-content:center;gap:5px;
+  width:36px;height:36px;cursor:pointer;background:none;border:none;
+  padding:4px;z-index:600;
+}
+.nav-hamburger span{
+  display:block;width:100%;height:1px;background:var(--cream);
+  transition:all 0.3s ease;transform-origin:center;
+}
+.nav-hamburger.open span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+.nav-hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0);}
+.nav-hamburger.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+
+.nav-drawer{
+  position:fixed;inset:0;background:rgba(9,9,11,0.97);
+  backdrop-filter:blur(12px);z-index:550;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2.5rem;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.35s ease;
+}
+.nav-drawer.open{opacity:1;pointer-events:all;}
+.nav-drawer .drawer-link{
+  font-size:1.8rem;letter-spacing:0.12em;color:var(--cream2);
+  font-family:var(--serif);font-style:italic;font-weight:300;
+  text-decoration:none;transition:color 0.2s;
+}
+.nav-drawer .drawer-link:hover{color:var(--gold);}
+
+/* ── TABLET ── */
+@media(max-width:1024px){
+  .hero-visual{width:280px;right:2rem;}
+  .hero-content{max-width:520px;}
+}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  #cursor,#cursor-ring{display:none;}
+  body{cursor:auto;}
+
+  nav{padding:1rem 1.2rem;}
+  .nav-links{display:none !important;}
+  .nav-hamburger{display:flex !important;}
+
+  .hero{
+    flex-direction:column;align-items:flex-start;justify-content:center;
+    padding:5.5rem 1.4rem 3rem;min-height:100svh;
+  }
+  .hero-visual{
+    position:relative !important;right:auto !important;top:auto !important;
+    transform:none !important;width:100%;margin-top:2rem;
+    animation:fadeUp 0.8s 1.2s ease both;
+  }
+  .profile-photo{height:200px;}
+  .hero-content{max-width:100%;}
+  .hero-name{font-size:clamp(2.8rem,11vw,4rem);}
+  .hero-desc{font-size:14px;}
+  .hero-cta{flex-wrap:wrap;}
+  .btn{font-size:11px;padding:11px 18px;}
+  .scroll-hint{display:none;}
+
+  section{padding:3.5rem 1.4rem;}
+  .section-title{font-size:clamp(1.7rem,7vw,2.2rem);margin-bottom:2rem;}
+
   .about-grid,.skills-container,.edu-grid{grid-template-columns:1fr;}
   .int-grid{grid-template-columns:repeat(2,1fr);}
-  nav{padding:1rem 1.5rem;}
-  section{padding:4rem 1.5rem;}
-  .hero{padding:0 1.5rem;}
+
+  .exp-timeline{padding-left:1.2rem;}
+  .exp-dot{left:-1.6rem;}
+  .exp-header{flex-direction:column;gap:2px;}
+
+  .tech-tag{font-size:10px;padding:5px 10px;}
+
+  .contact-inner{padding:2.5rem 1.4rem;}
+  .contact-links{flex-direction:column;align-items:stretch;}
+  .contact-link{text-align:center;}
+
+  footer{flex-direction:column;gap:0.4rem;text-align:center;padding:1.5rem;}
+  .edu-card[style]{grid-column:1 !important;}
+}
+
+@media(max-width:380px){
+  .hero-name{font-size:2.4rem;}
+  .int-grid{grid-template-columns:1fr;}
+  .hero-tag{font-size:9px;padding:4px 9px;}
 }
 </style>
 </head>
@@ -493,6 +572,14 @@ function Sec({id,children,style={}}){
 function App(){
   useCursor();
   const[activeSection,setActive]=useState('hero');
+  const[menuOpen,setMenuOpen]=useState(false);
+
+  // Close drawer on scroll/resize
+  useEffect(()=>{
+    const close=()=>setMenuOpen(false);
+    window.addEventListener('scroll',close,{passive:true});
+    return()=>window.removeEventListener('scroll',close);
+  },[]);
 
   useEffect(()=>{
     const sections=document.querySelectorAll('section[id]');
@@ -581,7 +668,19 @@ function App(){
             <a key={s} href={`#${s}`} className={`nav-link${activeSection===s?' active':''}`}>{s}</a>
           ))}
         </div>
+        <button className={`nav-hamburger${menuOpen?' open':''}`} onClick={()=>setMenuOpen(o=>!o)} aria-label="Menu">
+          <span/><span/><span/>
+        </button>
       </nav>
+
+      {/* Mobile drawer */}
+      <div className={`nav-drawer${menuOpen?' open':''}`} onClick={()=>setMenuOpen(false)}>
+        {['expérience','formation','compétences','contact'].map(s=>(
+          <a key={s} href={`#${s}`} className="drawer-link" onClick={()=>setMenuOpen(false)}>
+            {s}
+          </a>
+        ))}
+      </div>
 
       {/* HERO */}
       <section id="hero" className="hero">
@@ -628,7 +727,7 @@ function App(){
             <div className="cf-items">
               <div className="cf-item">
                 <div className="cf-dot" style={{background:'#d6c733'}}></div>
-                <span>ECE Paris→ double diplôme à l'ÉTS</span>
+                <span>ECE Paris → double diplôme à l'ÉTS</span>
               </div>
               <div className="cf-item">
                 <div className="cf-dot" style={{background:'#8cc852'}}></div>
